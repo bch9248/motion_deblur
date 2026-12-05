@@ -1,0 +1,63 @@
+src,id,tag,note
+3H6A1259,,delete,stop sign: 2nd sharp attempt (1260 is sharper)
+3H6A1260,01,sharp,stop sign (crosswalk)
+3H6A1261,01,walk,
+3H6A1262,01,run,
+3H6A1263,,delete,blue parking: 2nd sharp attempt (1264 is sharper)
+3H6A1264,02,sharp,blue angle-parking sign
+3H6A1265,02,run,
+3H6A1266,02,walk,
+3H6A1267,03,sharp,no-left-turn (59mm)
+3H6A1268,03,walk,
+3H6A1269,,delete,extra blurred attempt
+3H6A1270,,delete,extremely blurred - sign unreadable
+3H6A1271,03,run,
+3H6A1272,,delete,extra blurred attempt
+3H6A1273,,delete,extra blurred attempt
+3H6A1274,04,sharp,do not enter
+3H6A1275,04,run,
+3H6A1276,,delete,different framing / slightly soft
+3H6A1277,04,walk,
+3H6A1278,05,sharp,stop-ahead diamond
+3H6A1279,05,walk,
+3H6A1280,05,run,
+3H6A1281,,delete,different framing (closer)
+3H6A1282,06,run,
+3H6A1283,06,sharp,no-left-turn + ped sign
+3H6A1284,06,walk,
+3H6A1285,07,sharp,pedestrian crossing
+3H6A1286,07,walk,
+3H6A1287,,delete,extra blurred attempt
+3H6A1288,07,run,
+3H6A1289,08,sharp,stop sign (Triton store)
+3H6A1290,08,run,
+3H6A1291,08,walk,
+3H6A1292,,delete,test shot (no sign / 1/250 s)
+3H6A1293,,delete,test shot (no sign / 1/160 s)
+3H6A1294,09,sharp,SLOW (parking garage)
+3H6A1295,,delete,different framing - could replace 1294 as sharp if alignment fails
+3H6A1296,09,run,
+3H6A1297,09,walk,
+3H6A1298,10,sharp,speed limit 15
+3H6A1299,10,walk,
+3H6A1300,,delete,different framing
+3H6A1301,10,run,
+3H6A1302,11,sharp,stop - no trucks
+3H6A1303,,delete,extra blurred attempt
+3H6A1304,,delete,extra blurred attempt
+3H6A1305,11,run,
+3H6A1306,11,walk,
+3H6A1307,,delete,extra blurred attempt
+3H6A1308,12,sharp,slow school (28mm)
+3H6A1309,12,walk,only one blurred shot at this zoom
+3H6A1310,13,sharp,slow school (32mm)
+3H6A1311,13,run,
+3H6A1312,13,walk,
+3H6A1313,,delete,no sign
+3H6A1314,14,sharp,not a through street
+3H6A1315,14,walk,
+3H6A1316,14,run,
+3H6A1317,15,sharp,parallel park sign
+3H6A1318,15,walk,
+3H6A1319,15,run,
+3H6A1320,,delete,different framing (tilted)

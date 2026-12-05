@@ -1,0 +1,66 @@
+=== xlerobot A 21:16:34
+RESULT A PASS in 87s: ran 1.26 m in 6.1 s sim time (0.25 m/s while commanded 0.25 m/s), sideways 0.60 m (0.20 m/s while commanded 0.2 m/s); navigated room_b True, kitchen True (now in kitchen)
+VIDEO {'path': 'data_out/videos/xlerobot_A.mp4', 'frames': 703, 'seconds': 88.1, 'video_s': 87.9}
+POSTER data_out/videos/frames/xlerobot_A.png
+=== xlerobot B 21:18:07
+RESULT B PASS in 61s: held {'left': 'apple'}, apple 0.23 m above table_a
+VIDEO {'path': 'data_out/videos/xlerobot_B.mp4', 'frames': 501, 'seconds': 62.8, 'video_s': 62.6}
+POSTER data_out/videos/frames/xlerobot_B.png
+=== xlerobot C 21:19:15
+RESULT C PASS in 17s: walked 0.83 m, turned 69 deg, wrist error 0 mm, gripper 1.00
+VIDEO {'path': 'data_out/videos/xlerobot_C.mp4', 'frames': 149, 'seconds': 18.7, 'video_s': 18.6}
+POSTER data_out/videos/frames/xlerobot_C.png
+=== xlerobot D 21:19:38
+RESULT D PASS in 122s: rooms ['room_a', 'kitchen', 'room_b'], failed [], known 56.6 m2, occupied 4.5 m2
+VIDEO {'path': 'data_out/videos/xlerobot_D.mp4', 'frames': 989, 'seconds': 123.8, 'video_s': 61.8}
+POSTER data_out/videos/frames/xlerobot_D.png
+=== xlerobot E 21:21:46
+RESULT E FAIL in 103s: rooms reached [True, True, True], SLAM error mean 11.6 cm max 22.4 cm, map unchanged True
+VIDEO {'path': 'data_out/videos/xlerobot_E.mp4', 'frames': 838, 'seconds': 104.9, 'video_s': 104.8}
+POSTER data_out/videos/frames/xlerobot_E.png
+=== xlerobot F 21:23:35
+RESULT F PASS in 165s: apple: robot-frame error far 0.4 cm, near 0.6 cm (map frame 0.8 cm); banana: robot-frame error far 0.4 cm, near 0.7 cm (map frame 6.1 cm); cup: robot-frame error far 0.5 cm, near 0.3 cm (map frame 21.0 cm)
+VIDEO {'path': 'data_out/videos/xlerobot_F.mp4', 'frames': 1322, 'seconds': 166.7, 'video_s': 165.2}
+POSTER data_out/videos/frames/xlerobot_F.png
+=== xlerobot G 21:26:27
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=room_b) -> place_object(object=apple)
+RESULT G PASS in 204s: agent SUCCESS (1 attempt(s), 202s); apple on table_b: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=room_b)', 'place_object(object=apple)']
+VIDEO {'path': 'data_out/videos/xlerobot_G.mp4', 'frames': 1491, 'seconds': 205.8, 'video_s': 186.4}
+POSTER data_out/videos/frames/xlerobot_G.png
+=== xlerobot H 21:29:59
+RESULT H PASS in 107s: agent True, dashboard images ['camera', 'map', 'view']
+VIDEO {'path': 'data_out/videos/xlerobot_H.mp4', 'frames': 860, 'seconds': 108.9, 'video_s': 107.5}
+POSTER data_out/videos/frames/xlerobot_H.png
+=== xlerobot I 21:31:53
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=room_b) -> place_object(object=apple)
+RESULT I PASS in 81s: agent SUCCESS (1 attempt(s), 78s); apple on table_b: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=room_b)', 'place_object(object=apple)']
+VIDEO {'path': 'data_out/videos/xlerobot_I.mp4', 'frames': 658, 'seconds': 82.6, 'video_s': 82.2}
+POSTER data_out/videos/frames/xlerobot_I.png
+=== xlerobot J 21:33:21
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=kitchen) -> place_object(object=apple)
+RESULT J PASS in 113s: agent SUCCESS (1 attempt(s), 110s); apple on kitchen_table: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=kitchen)', 'place_object(object=apple)']
+VIDEO {'path': 'data_out/videos/xlerobot_J.mp4', 'frames': 913, 'seconds': 114.3, 'video_s': 114.1}
+POSTER data_out/videos/frames/xlerobot_J.png
+=== xlerobot K 21:35:22
+  attempt 1: done: go_to_room(room=room_b)
+  attempt 1: done: go_to_room(room=kitchen)
+RESULT K PASS in 88s: MockLLM: success True, in room True; qwen3_vl_2b: Qwen/Qwen3-VL-2B-Instruct @ http://127.0.0.1:8000/v1: success True, in room True
+VIDEO {'path': 'data_out/videos/xlerobot_K.mp4', 'frames': 718, 'seconds': 89.9, 'video_s': 89.8}
+POSTER data_out/videos/frames/xlerobot_K.png
+=== g1 I2 21:36:57
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=room_b) -> place_object(object=apple)
+RESULT I2 PASS in 103s: agent SUCCESS (1 attempt(s), 100s); apple on table_b: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=room_b)', 'place_object(object=apple)']
+VIDEO {'path': 'data_out/videos/I2.mp4', 'frames': 834, 'seconds': 104.5, 'video_s': 104.2}
+POSTER data_out/videos/frames/I2.png
+=== g1 B 21:38:47
+RESULT B PASS in 45s: held {'right': 'apple'}, apple 0.20 m above table_a
+VIDEO {'path': '/tmp/rh_xle/g1_final/B.mp4', 'frames': 373, 'seconds': 46.8, 'video_s': 46.6}
+=== g1 I 21:39:39
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=room_b) -> place_object(object=apple)
+RESULT I PASS in 96s: agent SUCCESS (1 attempt(s), 93s); apple on table_b: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=room_b)', 'place_object(object=apple)']
+VIDEO {'path': '/tmp/rh_xle/g1_final/J.mp4', 'frames': 776, 'seconds': 97.3, 'video_s': 97.0}
+=== g1 J 21:41:21
+  attempt 1: done: go_to_room(room=room_a) -> find_object(object=apple) -> pick_object(object=apple) -> go_to_room(room=kitchen) -> place_object(object=apple)
+RESULT J PASS in 87s: agent SUCCESS (1 attempt(s), 84s); apple on kitchen_table: True; plan ['go_to_room(room=room_a)', 'find_object(object=apple)', 'pick_object(object=apple)', 'go_to_room(room=kitchen)', 'place_object(object=apple)']
+VIDEO {'path': '/tmp/rh_xle/g1_final/K.mp4', 'frames': 703, 'seconds': 88.1, 'video_s': 87.9}
+=== done 21:42:53

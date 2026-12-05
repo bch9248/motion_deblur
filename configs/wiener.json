@@ -1,0 +1,16 @@
+{
+  "lam": 0.02,
+  "patch": 256,
+  "stride": 128,
+  "l_min": 3.0,
+  "l_max": 64.0,
+  "conf_min": 0.25,
+  "low_conf_mode": "global",
+  "no_blur_conf": 0.3,
+  "smooth_field": true,
+  "texture_min": 0.02,
+  "consistency": true,
+  "theta_tol": 10.0,
+  "length_tol": 0.3,
+  "consistency_margin": 0.2
+}

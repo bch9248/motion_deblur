@@ -1,0 +1,12 @@
+numpy>=1.24
+scipy>=1.10
+opencv-python>=4.8        # SIFT is in the main package since 4.4
+scikit-image>=0.21
+pillow>=10.0
+torch>=2.1
+tqdm
+gdown                     # download NAFNet weights
+# optional
+lpips                     # --lpips metric
+ultralytics>=8.1          # YOLOv8 downstream detection (scripts/eval_detection.py)
+pillow-heif               # if you keep iPhone photos as .HEIC

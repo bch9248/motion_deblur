@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+weights/*.pth
+data/GOPRO_Large*
+data/self_collected/processed/
+results/
+checkpoints/
+demo_out/
+.venv/
