@@ -70,6 +70,7 @@ DEMO_L, DEMO_THETA = 25.0, 30.0  # synthetic linear PSF drawn on slide 1
 IMG_EXT = (".jpg", ".jpeg", ".png", ".heic", ".heif")
 SAMPLE_SIGNS = ["10", "11", "13"]  # rows of the slide-2 sample grid
 ARTIFACT_SIGN, ARTIFACT_CROP = "13_run", ((0.3, 0.72), (0.2, 0.8))  # slide-1 pair: x / y fractions
+WG_SELF_EXAMPLE = "05_walk"  # self-collected example on the WG slide (a case with a clear gain)
 SELF_EXAMPLE = "13_walk"  # self-collected example on slide 3 (a typical case: +0.55 dB)
 METHOD_SIGN, METHOD_CROP = "11_walk", ((0.3, 0.7), (0.2, 0.8))  # methods-slide example: x / y fractions of crops
 W_SLIDE = 13.333
@@ -137,7 +138,8 @@ def grid_strip(run: Path, name: str, keep: list[str], example: str | None = None
         y0, x0 = (h - ch) // 2, (w - cw) // 2
         t = np.ascontiguousarray(t[y0:y0 + ch, x0:x0 + cw])
         _label(t, {"blurred": "blurred input", "wiener_patch": "patch-wise Wiener", "confidence C": "confidence C",
-                   "reference": "sharp reference"}.get(lab, lab))
+                   "reference": "sharp reference", "wg_nafnet": "WG-NAFNet (ours)",
+                   "nafnet": "NAFNet"}.get(lab, lab))
         tiles.append(t)
         tiles.append(np.full((ch, 6, 3), 255, np.uint8))
     dst = MEDIA / name
@@ -624,6 +626,126 @@ def slide_results(d: Deck):
     return s
 
 
+def wg_val_curve() -> tuple[dict, dict] | None:
+    """Validation PSNR of the fine-tune: iteration 0 (= pretrained NAFNet + zero-init guidance) vs. the final iter,
+    parsed from logs/run_wg_all.log (16 held-out GoPro crops: 'synth' = re-blurred, 'real' = real GoPro blur)."""
+    log = ROOT / "logs" / "run_wg_all.log"
+    if not log.exists():
+        return None
+    v = {int(m.group(1)): eval(m.group(2)) for m in re.finditer(r"^iter (\d+): val (\{.*\})$", log.read_text(), re.M)}
+    return (v[0], v[max(v)]) if 0 in v and len(v) > 1 else None
+
+
+def example_psnr_wg(run: Path, name: str | None) -> str:
+    rows = read_csv(run / "per_image.csv")
+    name = name or sorted((run / "grids").glob("*.jpg"))[1].stem
+    v = {r["method"]: float(r["psnr"]) for r in rows if r["name"] == name}
+    if {"blurred", "wg_nafnet"} <= v.keys():
+        return f"{name}: {v['blurred']:.2f} → {v['wg_nafnet']:.2f} dB"
+    return name
+
+
+def slide_results_wg(d: Deck):
+    gp, sp = RESULTS / "gopro_wg", RESULTS / "self_wg"
+    g, sf = summary(gp), summary(sp)
+    curve = wg_val_curve()
+    s = d.slide("Current results: Wiener-Guided NAFNet", "Pretrained NAFNet + guidance channels (patch-wise Wiener "
+                "output and confidence C), fine-tuned 12k iterations on GoPro train", section="5 · results",
+                notes="Wiener-Guided NAFNet gets the blurred image, the patch-wise Wiener result and the confidence "
+                      "map C as input. Fine-tuning on synthetic smartphone-length blur raises validation PSNR on that "
+                      "kind of blur by about 6 dB, while real GoPro blur stays unchanged. On the real GoPro test set "
+                      "it is within 0.2 dB of the plain pretrained NAFNet, which was trained on GoPro. On our own "
+                      "photos PSNR is not informative (the reference is a separate shot and the blurred input already "
+                      "scores about the same), SSIM is slightly higher than NAFNet and the output is visibly sharper.")
+    short = {"blurred": "Blurred input", "nafnet": "NAFNet (pretrained)", "wg_nafnet": "**WG-NAFNet (ours)**"}
+    rows = [["Dataset", "Method", "n", "PSNR ↑", "SSIM ↑", "Sharpness", "s / img"]]
+    ours, wins = [], []
+    for ds, sm in (("GoPro test", g), ("Self-collected", sf)):
+        for i, m in enumerate(("blurred", "nafnet", "wg_nafnet")):
+            r = sm.get(m)
+            cells = [ds if i == 0 else "", short[m], r["n"] if r else "—", fmt(r and r["psnr"], 2),
+                     fmt(r and r["ssim"], 3), fmt(r and r["sharpness"], 2),
+                     fmt(r and r["time_s"], 1) if m != "blurred" else "—"]
+            if m == "wg_nafnet" and r:
+                ours.append(len(rows))
+                for col, k in ((3, "psnr"), (4, "ssim")):
+                    base = sm.get("nafnet")
+                    if base and float(r[k]) > float(base[k]):
+                        wins.append((len(rows), col))
+            rows.append(cells)
+    gt = table(s, 0.45, 1.2, 7.45, rows, widths=[1.5, 2.3, 0.45, 0.8, 0.75, 0.9, 0.75], size=12, row_h=0.34)
+    for i in ours:
+        for j in range(len(rows[0])):
+            gt.cell(i, j).fill.solid()
+            gt.cell(i, j).fill.fore_color.rgb = PALE["yellow"]
+    for i, j in wins:
+        for run in gt.cell(i, j).text_frame.paragraphs[0].runs:
+            run.font.bold, run.font.color.rgb = True, RED
+    yl = 1.2 + 0.34 * len(rows) + 0.04
+    legend = text(s, 0.45, yl, 7.45, 0.26, "", 10, INK)
+    para = legend.text_frame.paragraphs[0]
+    for t, col, b in (("Red bold", RED, True), (" = beats pretrained NAFNet;  ", INK, False),
+                      ("yellow", INK, True), (" = our method", INK, False)):
+        run = para.add_run()
+        run.text, run.font.size, run.font.bold, run.font.color.rgb, run.font.name = t, Pt(10), b, col, "Arial"
+    text(s, 0.45, yl + 0.27, 7.45, 0.28, "PSNR in dB; self-collected reference is a separate shot (aligned), so its PSNR "
+         "is only indicative; s / img includes the Wiener step", 9, GREY, italic=True)
+
+    def dv(sm, a, b, k="psnr"):
+        return float(sm[a][k]) - float(sm[b][k])
+
+    tk = []
+    if curve:
+        (v0, v1) = curve
+        tk.append(f"**Re-blurred val:** {v0['synth']:.1f} → **{v1['synth']:.1f} dB** after fine-tune "
+                  f"(real GoPro val {v0['real']:.1f} → {v1['real']:.1f})")
+    if {"blurred", "nafnet", "wg_nafnet"} <= g.keys():
+        tk.append(f"**GoPro:** {dv(g, 'wg_nafnet', 'blurred'):+.1f} dB vs. input, "
+                  f"{dv(g, 'wg_nafnet', 'nafnet'):+.2f} dB vs. NAFNet")
+    if {"blurred", "nafnet", "wg_nafnet"} <= sf.keys():
+        tk.append(f"**Ours:** SSIM {dv(sf, 'wg_nafnet', 'nafnet', 'ssim'):+.3f} vs. NAFNet, "
+                  f"sharpness {float(sf['wg_nafnet']['sharpness']):.0f} vs. {float(sf['nafnet']['sharpness']):.0f}")
+    tk.append("**Next:** robustness to blur-length / noise")
+    xr = 8.15
+    text(s, xr, 1.15, 4.75, 0.4, "Takeaways", 18, INK, bold=True)
+    bullets(s, xr, 1.65, 4.75, 2.6, tk, size=15, gap=10)
+
+    yq, hq = 4.45, 2.2
+    keep = ["blurred", "wg_nafnet", "reference", "confidence C"]
+    for i, (ds, run, ex) in enumerate((("GoPro", gp, None), ("Self-collected", sp, WG_SELF_EXAMPLE))):
+        x, w = 0.45 + i * 6.3, 6.15
+        strip = grid_strip(run, f"strip_wg_{ds.split('-')[0].lower()}.jpg", keep, ex) if run.exists() else None
+        if strip:
+            text(s, x, yq - 0.32, w, 0.3, f"{ds} · {example_psnr_wg(run, ex)} (blurred → WG-NAFNet)", 11, INK,
+                 bold=True)
+            fit(s, strip, x, yq, w, hq)
+        else:
+            text(s, x, yq - 0.32, w, 0.3, f"{ds} · qualitative example", 11, INK, bold=True)
+            placeholder(s, x, yq, w, hq, "qualitative result", "needs results/*_wg/grids/")
+    text(s, 0.45, yq + hq + 0.02, 12.4, 0.26, "Panels: blurred input | WG-NAFNet | sharp reference | "
+         "confidence C (bright = reliable PSF); centre crops", 9, GREY, italic=True, align=PP_ALIGN.CENTER)
+    return s
+
+
+def append_wg_slide() -> Path:
+    """Add slide 5 to the existing deck without regenerating slides 1-4 (their result runs are not on every
+    machine). Always starts from the pristine 4-slide copy, so re-running does not stack slides."""
+    from pptx import Presentation
+    base = HERE / "motion_deblur_progress_4slides.pptx"
+    if not base.exists():
+        base.write_bytes(OUT.read_bytes())
+    d = KeynoteDeck(DECK_TITLE)
+    d.prs = Presentation(str(base))
+    d.n = len(d.prs.slides)
+    slide_results_wg(d)
+    d.prs.save(OUT)
+    notes = NOTES_OUT.read_text() if NOTES_OUT.exists() else "# Speaker notes: motion-deblur progress deck\n"
+    notes = re.split(r"\n## 5\. ", notes)[0].rstrip("\n")
+    t, n = d.notes[-1]
+    NOTES_OUT.write_text(f"{notes}\n\n## {d.n}. {t}\n\n{n}\n")
+    return OUT
+
+
 class KeynoteDeck(Deck):
     """Deck that keeps speaker notes out of the pptx: Keynote refuses to import ("invalid file format") the notes
     master / notes slides python-pptx generates. The notes are collected and written to NOTES_OUT instead."""
@@ -649,10 +771,13 @@ def build() -> Path:
     slide_data(d, fig)
     slide_methods(d, method_figures())
     slide_results(d)
+    if (RESULTS / "gopro_wg" / "summary.csv").exists():
+        slide_results_wg(d)
     d.save(OUT)
     d.save_notes(NOTES_OUT)
     return OUT
 
 
 if __name__ == "__main__":
-    print("wrote", build())
+    # --wg-only: keep slides 1-4 as they are and add slide 5 (WG-NAFNet results)
+    print("wrote", append_wg_slide() if "--wg-only" in sys.argv else build())

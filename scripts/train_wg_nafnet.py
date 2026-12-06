@@ -153,7 +153,9 @@ def main():
     print(f"iter {start}: val {v0}")
 
     use_amp = args.amp and device.type == "cuda"
-    scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
+    # torch.amp.GradScaler only exists in torch >= 2.3; fall back for older installs
+    scaler = (torch.amp.GradScaler("cuda", enabled=use_amp) if hasattr(torch.amp, "GradScaler")
+              else torch.cuda.amp.GradScaler(enabled=use_amp))
     net.train()
     it, t0 = start, time.time()
     for x, y in dl:

@@ -98,6 +98,10 @@ runs it in `--workers` processes. NAFNet-64 takes about 1 s per frame on a CUDA 
 Apple-silicon Mac (MPS). Use `--tile 512` if you run out of GPU memory, and `--width 32` with the
 width-32 checkpoint for a faster run. Training needs a CUDA GPU.
 
+### run wg
+```
+bash scripts/run_wg_all.sh
+```
 ## 4. Self-collected data (ready to run once you add the JPGs)
 
 1. Copy the photos into `data/self_collected/raw/`, named

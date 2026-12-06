@@ -24,7 +24,7 @@ import csv
 import json
 import os
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -40,6 +40,23 @@ _PARAMS = None
 def _init_worker(params):
     global _PARAMS
     _PARAMS = params
+
+
+def bounded_imap(pool, fn, jobs, window):
+    """Ordered pool.imap that keeps at most `window` jobs in flight. Plain imap queues every
+    job up front, so fast workers pile up full-size result images in the parent's memory."""
+    jobs = iter(jobs)
+    pending = deque()
+    for j in jobs:
+        pending.append(pool.apply_async(fn, (j,)))
+        if len(pending) >= window:
+            break
+    while pending:
+        res = pending.popleft().get()
+        for j in jobs:
+            pending.append(pool.apply_async(fn, (j,)))
+            break
+        yield res
 
 
 def classical_job(args):
@@ -166,7 +183,7 @@ def main():
     if args.workers > 1:
         os.environ["DEBLUR_FFT_WORKERS"] = "1"  # inherited by the spawned workers
         pool = get_context("spawn").Pool(args.workers, initializer=_init_worker, initargs=(params,))
-        it = pool.imap(classical_job, jobs)
+        it = bounded_imap(pool, classical_job, jobs, window=2 * args.workers)
     else:
         _init_worker(params)
         pool, it = None, map(classical_job, jobs)

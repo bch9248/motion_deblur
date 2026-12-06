@@ -1,0 +1,49 @@
+Script started on 2026-12-05 01:17:29-08:00 [TERM="xterm" TTY="/dev/tty" COLUMNS="106" LINES="26"]
+[r[m[2J[H[?7h[?1;4;6l[?1049h[22;0;0t[4l[?1h=[0m(B[1;26r[H[2J[H[2J[65Celse  
+echo "=== [1/4] self-collected already processed ($SELF) ==="[4;5Hfi
+
+# ---- 2. fine-tune WG-NAFNet ----
+done_iters=0
+[ -f "$CK/last.pth" ] && done_iters=$("$PY" -c "import torch;print(torch.load('$CK/last.pth',map_location='cpu',weights_only=False)['iter'])" 2>/dev/null || echo 0)[84C
+if [ -f "$CK/best.pth" ] && [ -z "${FORCE_TRAIN:-}" ] && [ "$done_iters" -ge "$ITERS" ]; then[20D
+echo "=== [2/4] training already finished ($done_iters iters, $CK/best.pth), skipping (FORCE_TRAIN=1 to retrain) ==="[22D
+else  
+echo "=== [2/4] train WG-NAFNet: $ITERS iters, batch $BATCH ==="[97C
+  [9Cresume=()[86C
+  [20C[ -z "${FORCE_TRAIN:-}" ] && [ -f "$CK/last.pth" ] && resume=(--resume "$CK/last.pth")[86C
+"$PY" scripts/train_wg_nafnet.py --gopro-root "$GOPRO" --pretrained weights/NAFNet-GoPro-width64.pth \[22D
+(.venv) pohsieh@bryanback:~/private/ucsd/fa26/ece253/motion(.venv) pohsieh@bryanback:~/private/ucsd/fa26/ece253/motion_deblur$ [K(.venv) pohsieh@bryanback:~/private/ucsd/fa26/ece253/motion_deblur$ bash scripts/run_wg_all.sh
+[94C[env] python=python  torch 2.5.1+cu121 NVIDIA GeForce GTX 1080 Ti
+[65C=== [1/4] self-collected already processed (data/self_collected/processed) ===
+[37C=== [2/4] train WG-NAFNet: 12000 iters, batch 2 ===
+[88C[H[2J[6C# ---- 2. fine-tune WG-NAFNet ----
+done_iters=0
+[ -f "$CK/last.pth" ] && done_iters=$("$PY" -c "import torch;print(torch.load('$CK/last.pth',map_location='cpu',weights_only=False)['iter'])" 2>/dev/null || echo 0)[76C
+if [ -f "$CK/best.pth" ] && [ -z "${FORCE_TRAIN:-}" ] && [ "$done_iters" -ge "$ITERS" ]; then[24D
+echo "=== [2/4] training already finished ($done_iters iters, $CK/best.pth), skipping (FORCE_TRAIN=1 to retrain) ==="[26D
+else  
+echo "=== [2/4] train WG-NAFNet: $ITERS iters, batch $BATCH ==="[89C
+  [13Cresume=()[78C
+  [24C[ -z "${FORCE_TRAIN:-}" ] && [ -f "$CK/last.pth" ] && resume=(--resume "$CK/last.pth")[78C
+"$PY" scripts/train_wg_nafnet.py --gopro-root "$GOPRO" --pretrained weights/NAFNet-GoPro-width64.pth \[26D
+(.venv) pohsieh@bryanback:~/private/ucsd/fa26(.venv) pohsieh@bryanback:~/private/ucsd/fa26/ece253/motion_deblur$ bash scripts/run_wg_all.sh
+[env] python=python  torch 2.5.1+cu121 NVIDIA GeForce GTX 1080 Ti
+=== [1/4] self-collected already processed (data/self_collected/processed) ===[4D
+=== [2/4] train WG-NAFNet: 12000 iters, batch 2 ===
+[wiener] params from /home/pohsieh/private/ucsd/fa26/ece253/motion_deblur/configs/wiener.json: {'lam': 0.02, 'patch': 256, 'stride': 128, 'l_min': 3.0, 'l_max': 64.0, 'conf_min': 0.25, 'low_conf_mode': 'global', 'no_blur_conf': 0.3, 'smooth_field': True, 'texture_min': 0.02, 'consistency': True, 'theta_tol': 10.0, 'length_tol': 0.3, 'consistency_margin': 0.2}
+[41Cbuilding validation set ...
+[68Citer 0: val {'synth': 30.942070980238043, 'real': 34.024279053288865, 'blur_synth': 25.570247987141347, 'blur_real': 26.440544219753704}
+[101C[H[2J[93C  [21Cresume=()[62C
+  [32C[ -z "${FORCE_TRAIN:-}" ] && [ -f "$CK/last.pth" ] && resume=(--resume "$CK/last.pth")[62C
+"$PY" scripts/train_wg_nafnet.py --gopro-root "$GOPRO" --pretrained weights/NAFNet-GoPro-width64.pth \[60C
+(.venv) pohsieh@bryanback:~/private/ucsd/fa26(.venv) pohsieh@bryanback:~/private/ucsd/fa26/ece253/motion_deblur$ bash scripts/run_wg_all.sh
+[env] python=python  torch 2.5.1+cu121 NVIDIA GeForce GTX 1080 Ti
+=== [1/4] self-collected already processed (data/self_collected/processed) ===[12D
+=== [2/4] train WG-NAFNet: 12000 iters, batch 2 ===
+[wiener] params from /home/pohsieh/private/ucsd/fa26/ece253/motion_deblur/configs/wiener.json: {'lam': 0.02, 'patch': 256, 'stride': 128, 'l_min': 3.0, 'l_max': 64.0, 'conf_min': 0.25, 'low_conf_mode': 'global', 'no_blur_conf': 0.3, 'smooth_field': True, 'texture_min': 0.02, 'consistency': True, 'theta_tol': 10.0, 'length_tol': 0.3, 'consistency_margin': 0.2}[32D
+building validation set ...
+iter 0: val {'synth': 30.942070980238043, 'real': 34.024279053288865, 'blur_synth': 25.570247987141347, 'blur_real': 26.440544219753704}[77C
+  [7C[?1l>[26;1H
+[?1049l[23;0;0t[detached from 91.project]
+[7mUtmp slot not found -> not removed[27m  [25;94H                                     [8C
+Script done on 2026-12-05 01:22:47-08:00 [COMMAND_EXIT_CODE="0"]

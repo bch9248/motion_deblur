@@ -15,3 +15,7 @@ Two pairs. Classical: the standard Wiener filter assumes one blur kernel for the
 ## 4. Current results: blind patch-wise Wiener
 
 Real GoPro blur is non-linear, so any linear-PSF Wiener filter loses PSNR against the blurred input; patch-wise estimation with the confidence map recovers a large part of the global baseline's loss. On our camera-shake photos it is about break-even overall and beats global Wiener; per image it is mixed (up to +1.3 dB where the shake is close to a straight line, losses where it is curved), so it needs to know where to trust itself. The confidence map C is the input we will give to the Wiener-Guided NAFNet so the network knows where the Wiener estimate can be trusted.
+
+## 5. Current results: Wiener-Guided NAFNet
+
+Wiener-Guided NAFNet gets the blurred image, the patch-wise Wiener result and the confidence map C as input. Fine-tuning on synthetic smartphone-length blur raises validation PSNR on that kind of blur by about 6 dB, while real GoPro blur stays unchanged. On the real GoPro test set it is within 0.2 dB of the plain pretrained NAFNet, which was trained on GoPro. On our own photos PSNR is not informative (the reference is a separate shot and the blurred input already scores about the same), SSIM is slightly higher than NAFNet and the output is visibly sharper.
