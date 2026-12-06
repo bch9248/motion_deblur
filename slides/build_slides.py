@@ -137,7 +137,7 @@ def grid_strip(run: Path, name: str, keep: list[str], example: str | None = None
         y0, x0 = (h - ch) // 2, (w - cw) // 2
         t = np.ascontiguousarray(t[y0:y0 + ch, x0:x0 + cw])
         _label(t, {"blurred": "blurred input", "wiener_patch": "patch-wise Wiener", "confidence C": "confidence C",
-                   "reference": "sharp reference"}.get(lab, lab))
+                   "reference": "sharp reference", "wg_nafnet": "WG-NAFNet (ours)"}.get(lab, lab))
         tiles.append(t)
         tiles.append(np.full((ch, 6, 3), 255, np.uint8))
     dst = MEDIA / name
@@ -624,6 +624,94 @@ def slide_results(d: Deck):
     return s
 
 
+def slide_results_wg(d: Deck):
+    s = d.slide("Current results: Wiener-Guided NAFNet", "Wiener estimate + confidence C guide NAFNet; "
+                "GoPro Synth (L = 40–60 px) and our photos", section="5 · results",
+                notes="On GoPro Synth (GoPro sharp frames blurred with synthetic linear PSFs, length 40-60 px, 100 test "
+                      "images) the pretrained NAFNet falls below even the blurred input, while the Wiener-Guided "
+                      "NAFNet gains a large margin over both. On our self-collected photos it is the best method in "
+                      "SSIM, and in PSNR on the walk level; on the stronger run blur it loses PSNR. Sharpness is much higher, which partly is "
+                      "ringing. The confidence map C shows where the Wiener estimate was trusted.")
+    gp, sp = RESULTS / "gopro_synth_wg_L40-60", RESULTS / "self_wg"
+    g, sf = summary(gp), summary(sp)
+    short = {"blurred": "Blurred input", "wiener_patch": "Patch-wise Wiener", "nafnet": "NAFNet (baseline)",
+             "wg_nafnet": "**WG-NAFNet (ours)**"}
+    order = ("blurred", "nafnet", "wg_nafnet")
+    rows = [["Dataset", "Method", "n", "PSNR ↑", "SSIM ↑", "Sharpness", "s / img"]]
+    ours, wins = [], []
+    for ds, sm in (("GoPro Synth", g), ("Self-collected", sf)):
+        for i, m in enumerate(order):
+            r = sm.get(m)
+            if r is None:
+                continue
+            cells = [ds if i == 0 else "", short[m], r["n"], fmt(r["psnr"], 2), fmt(r["ssim"], 3),
+                     fmt(r["sharpness"], 2), fmt(r["time_s"], 1) if m != "blurred" else "—"]
+            if m == "wg_nafnet":
+                ours.append(len(rows))
+                for col, k in ((3, "psnr"), (4, "ssim")):
+                    base, inp = sm.get("nafnet"), sm.get("blurred")
+                    if base and float(r[k]) > float(base[k]):
+                        wins.append((len(rows), col))
+                        cells[col] += "*" if inp and float(r[k]) > float(inp[k]) else ""
+            rows.append(cells)
+    gt = table(s, 0.45, 1.2, 7.45, rows, widths=[1.5, 2.3, 0.45, 0.8, 0.75, 0.9, 0.75], size=11, row_h=0.32)
+    for i in ours:
+        for j in range(len(rows[0])):
+            gt.cell(i, j).fill.solid()
+            gt.cell(i, j).fill.fore_color.rgb = PALE["yellow"]
+    for i, j in wins:
+        for run in gt.cell(i, j).text_frame.paragraphs[0].runs:
+            run.font.bold, run.font.color.rgb = True, RED
+    yl = 1.2 + 0.34 * len(rows) + 0.12
+    legend = text(s, 0.45, yl, 7.45, 0.26, "", 10, INK)
+    para = legend.text_frame.paragraphs[0]
+    for t, col, b in (("Red bold", RED, True), (" = beats NAFNet;  ", INK, False), ("*", RED, True),
+                      (" = also beats blurred input;  ", INK, False), ("yellow", INK, True),
+                      (" = our method", INK, False)):
+        run = para.add_run()
+        run.text, run.font.size, run.font.bold, run.font.color.rgb, run.font.name = t, Pt(10), b, col, "Arial"
+    text(s, 0.45, yl + 0.27, 7.45, 0.28, "PSNR in dB; self-collected metrics after ECC alignment; "
+         "sharpness = gradient energy (ringing also raises it)", 9, GREY, italic=True)
+
+    tk = []
+    for n, sm in (("GoPro Synth", g), ("ours", sf)):
+        if {"nafnet", "wg_nafnet", "blurred"} <= sm.keys():
+            dn = float(sm["wg_nafnet"]["psnr"]) - float(sm["nafnet"]["psnr"])
+            ds_ = float(sm["wg_nafnet"]["ssim"]) - float(sm["nafnet"]["ssim"])
+            tk.append(f"**vs. NAFNet, {n}:** {dn:+.2f} dB, SSIM {ds_:+.3f}")
+    tk.append("**Walk blur:** best PSNR / SSIM of all methods; **run blur:** loses PSNR")
+    tk.append("**Next:** where C is low, fall back to NAFNet")
+    text(s, 8.15, 1.15, 4.75, 0.4, "Takeaways", 18, INK, bold=True)
+    bullets(s, 8.15, 1.65, 4.75, 2.6, tk, size=14, gap=8)
+
+    yq, hq = 4.45, 2.2
+    keep = ["blurred", "wg_nafnet", "reference", "confidence C"]
+    ex = "04_walk"
+    strip = grid_strip(gp, "strip_gopro_synth_wg.jpg", keep)
+    panel = ROOT / "results" / "slide_samples" / f"cmp_{ex}_panel.png"
+    for i, (ds, img, cap) in enumerate((("GoPro Synth", strip, example_psnr_m(gp, None)),
+                                        ("Self-collected", panel if panel.exists() else None,
+                                         example_psnr_m(sp, ex)))):
+        x, w = 0.45 + i * 6.3, 6.15
+        text(s, x, yq - 0.32, w, 0.3, f"{ds} · {cap} (blurred → WG-NAFNet)", 11, INK, bold=True)
+        if img:
+            fit(s, img, x, yq, w, hq)
+        else:
+            placeholder(s, x, yq, w, hq, f"{ds} qualitative result", "missing")
+    text(s, 0.45, yq + hq + 0.02, 12.4, 0.26, "Panels: blurred input | WG-NAFNet | sharp reference | "
+         "confidence C (bright = reliable PSF)", 9, GREY, italic=True, align=PP_ALIGN.CENTER)
+    return s
+
+
+def example_psnr_m(run: Path, name: str | None) -> str:
+    rows = read_csv(run / "per_image.csv")
+    name = name or sorted((run / "grids").glob("*.jpg"))[1].stem
+    v = {r["method"]: float(r["psnr"]) for r in rows if r["name"] == name}
+    if {"blurred", "wg_nafnet"} <= v.keys():
+        return f"{name}: {v['blurred']:.2f} → {v['wg_nafnet']:.2f} dB"
+    return name
+
+
 class KeynoteDeck(Deck):
     """Deck that keeps speaker notes out of the pptx: Keynote refuses to import ("invalid file format") the notes
     master / notes slides python-pptx generates. The notes are collected and written to NOTES_OUT instead."""
@@ -649,6 +737,7 @@ def build() -> Path:
     slide_data(d, fig)
     slide_methods(d, method_figures())
     slide_results(d)
+    slide_results_wg(d)
     d.save(OUT)
     d.save_notes(NOTES_OUT)
     return OUT
